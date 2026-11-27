@@ -59,6 +59,9 @@ if ( ! class_exists( 'Widget_Box_Lite_Posts_Slider_Widget' ) ) {
 		}
 
 		function widget( $args, $instance ) {
+			// Settings saved by an older version or brought in by a demo import may lack some keys.
+			$instance = Widget_Box_Lite_Admin::with_keys( $instance, array( 'background_style', 'category_ids', 'post_author', 'post_comments', 'post_excerpt', 'slide_interval', 'thumbnail_default_image_url', 'title' ) );
+
 			global $post;
 
 			extract( $args );
@@ -126,7 +129,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Posts_Slider_Widget' ) ) {
 
 				$default_img = '<img ';
 				foreach ( $default_attr as $name => $value ) {
-					$default_img .= ' ' . $name . '="' . $value . '"';
+					$default_img .= ' ' . $name . '="' . esc_attr( $value ) . '"';
 				}
 				$default_img .= ' />';
 
@@ -137,7 +140,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Posts_Slider_Widget' ) ) {
 				echo $before_widget; ?>
 
                 <div class="widget-box widget-box-posts-slider-widget"
-                     id="<?php echo $args['widget_id']; ?>">
+                     id="<?php echo esc_attr( $args['widget_id'] ); ?>">
 					<?php if ( $title ) {
 						echo $args['before_title'] . $title . $args['after_title'];
 					} ?>
@@ -145,7 +148,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Posts_Slider_Widget' ) ) {
                     <div id="<?php echo $args['widget_id']; ?>-slider"
                          class="widget-columns-1 carousel slide widget-box-carousel"
                          data-ride="carousel"
-                         data-interval="<?php echo $instance['slide_interval']; ?>">
+                         data-interval="<?php echo esc_attr( $instance['slide_interval'] ); ?>">
 
                         <div class="carousel-inner carousel-resize">
 
@@ -254,6 +257,9 @@ if ( ! class_exists( 'Widget_Box_Lite_Posts_Slider_Widget' ) ) {
 		}
 
 		function update( $new_instance, $old_instance ) {
+			// Unticked boxes and removed rows are not sent by the browser.
+			$new_instance = Widget_Box_Lite_Admin::with_keys( $new_instance, array( 'background_style', 'category_ids', 'post_author', 'post_comments', 'post_excerpt', 'thumbnail_default_image_url', 'title', 'use_excerpt' ) );
+
 			$instance                                = $old_instance;
 			$instance['title']                       = ( isset( $new_instance['title'] ) ) ? strip_tags( $new_instance['title'] ) : $this->defaults['widget_title'];
 			$instance['post_author']                 = ( isset( $new_instance['post_author'] ) ) ? strip_tags( $new_instance['post_author'] ) : $this->defaults['post_author'];

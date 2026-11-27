@@ -1,5 +1,15 @@
 === Changelog ===
 
+Version  1.1.0
+Date:         27/11/26
+
+-  Changed: Twitter is now called X in Social Media Links: the X logo, "X" in the tooltip and in the settings. Saved settings, widget ids and CSS classes are unchanged
+-  Fixed: all widgets disappeared when the site used a child theme with a name other than "evolve Child" / "evolve Plus Child"
+-  Fixed: PHP 8 warnings for settings that were never saved (Contact Info, Social Media Links, Banner Ads, Recent Posts, Posts Slider)
+-  Security: widget settings are escaped when printed; the "Dismiss" links of the admin notices are protected
+-  Tested with WordPress 7.1 and PHP 7.4 - 8.4
+
+
 Version  1.0.0
 Date:         26/2/19
 

@@ -22,6 +22,9 @@ if ( ! class_exists( 'Widget_Box_Lite_Banner_Ads_Widget' ) ) {
 		}
 
 		function widget( $args, $instance ) {
+			// Settings saved by an older version or brought in by a demo import may lack some keys.
+			$instance = Widget_Box_Lite_Admin::with_keys( $instance, array( 'ad_img', 'ad_link', 'ad_rel', 'ad_target', 'ad_title', 'alt_text', 'title' ) );
+
 			extract( $args );
 			$title = apply_filters( 'widget_title', $instance['title'] );
 
@@ -35,13 +38,13 @@ if ( ! class_exists( 'Widget_Box_Lite_Banner_Ads_Widget' ) ) {
 				<?php if ( $instance['ad_img'] && $instance['ad_link'] && $instance['ad_target'] && $instance['ad_rel'] ): ?>
 
                     <a<?php if ( $instance['ad_rel'] == 'nofollow' ) {
-						echo ' rel="' . $instance['ad_rel'] . '"';
+						echo ' rel="nofollow"';
 					}
 					if ( $instance['ad_title'] ) {
-						echo ' title="' . $instance['ad_title'] . '"';
-					} ?> target="<?php echo $instance['ad_target']; ?>" href="<?php echo $instance['ad_link']; ?>"><img
-                                src="<?php echo $instance['ad_img']; ?>"
-                                alt="<?php echo $instance['alt_text']; ?>"/></a>
+						echo ' title="' . esc_attr( $instance['ad_title'] ) . '"';
+					} ?> target="<?php echo esc_attr( $instance['ad_target'] ); ?>" href="<?php echo esc_url( $instance['ad_link'] ); ?>"><img
+                                src="<?php echo esc_url( $instance['ad_img'] ); ?>"
+                                alt="<?php echo esc_attr( $instance['alt_text'] ); ?>"/></a>
 
 				<?php endif; ?>
             </div>
@@ -50,6 +53,9 @@ if ( ! class_exists( 'Widget_Box_Lite_Banner_Ads_Widget' ) ) {
 		}
 
 		function update( $new_instance, $old_instance ) {
+			// Unticked boxes and removed rows are not sent by the browser.
+			$new_instance = Widget_Box_Lite_Admin::with_keys( $new_instance, array( 'ad_img', 'ad_link', 'ad_rel', 'ad_target', 'ad_title', 'alt_text', 'title' ) );
+
 			$instance = $old_instance;
 
 			$instance['title']     = $new_instance['title'];
@@ -82,7 +88,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Banner_Ads_Widget' ) ) {
                 <small class="howto"><?php esc_html_e( 'Leave empty to disable the title', 'widget-box-lite' ); ?></small>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'title' ); ?>"
                        name="<?php echo $this->get_field_name( 'title' ); ?>"
-                       value="<?php echo $instance['title']; ?>"/>
+                       value="<?php echo esc_attr( $instance['title'] ); ?>"/>
             </p>
             <p>
                 <label for="<?php echo $this->get_field_id( 'alt_text' ); ?>"><?php esc_html_e( 'Image Alternative Text', 'widget-box-lite' ); ?></label>
@@ -90,7 +96,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Banner_Ads_Widget' ) ) {
                 <small class="howto"><?php esc_html_e( 'Define the "alt" attribute of the banner image', 'widget-box-lite' ); ?></small>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'alt_text' ); ?>"
                        name="<?php echo $this->get_field_name( 'alt_text' ); ?>"
-                       value="<?php echo $instance['alt_text']; ?>"/>
+                       value="<?php echo esc_attr( $instance['alt_text'] ); ?>"/>
             </p>
             <p>
                 <label for="<?php echo $this->get_field_id( 'ad_img' ); ?>"><?php esc_html_e( 'Banner Image', 'widget-box-lite' ); ?></label>
@@ -109,7 +115,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Banner_Ads_Widget' ) ) {
                 <small class="howto"><?php esc_html_e( 'Insert the link URL, ex: https://example.com', 'widget-box-lite' ); ?></small>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'ad_link' ); ?>"
                        name="<?php echo $this->get_field_name( 'ad_link' ); ?>"
-                       value="<?php echo $instance['ad_link']; ?>"/>
+                       value="<?php echo esc_attr( $instance['ad_link'] ); ?>"/>
             </p>
             <p>
                 <label for="<?php echo $this->get_field_id( 'ad_title' ); ?>"><?php esc_html_e( 'Link Title', 'widget-box-lite' ); ?></label>
@@ -117,7 +123,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Banner_Ads_Widget' ) ) {
                 <small class="howto"><?php esc_html_e( 'Insert the link "title" attribute', 'widget-box-lite' ); ?></small>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'ad_title' ); ?>"
                        name="<?php echo $this->get_field_name( 'ad_title' ); ?>"
-                       value="<?php echo $instance['ad_title']; ?>"/>
+                       value="<?php echo esc_attr( $instance['ad_title'] ); ?>"/>
             </p>
             <p>
                 <label for="<?php echo $this->get_field_id( 'ad_target' ); ?>"><?php esc_html_e( 'Link Target', 'widget-box-lite' ); ?></label>

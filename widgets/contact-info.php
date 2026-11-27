@@ -22,6 +22,9 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
 		}
 
 		function widget( $args, $instance ) {
+			// Settings saved by an older version or brought in by a demo import may lack some keys.
+			$instance = Widget_Box_Lite_Admin::with_keys( $instance, array( 'address', 'display', 'email', 'email_text', 'fax', 'icon_color', 'phone', 'title' ) );
+
 			extract( $args );
 
 			$title = apply_filters( 'widget_title', $instance['title'] );
@@ -35,7 +38,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
 			$print_css = $icon_style = '';
 
 			if ( isset( $instance['icon_color'] ) && $instance['icon_color'] ) {
-				$icon_style .= sprintf( 'color: %s;', $instance['icon_color'] );
+				$icon_style .= sprintf( 'color: %s;', Widget_Box_Lite_Admin::css_value( $instance['icon_color'] ) );
 			}
 
 			$print_css .= '<style type="text/css">';
@@ -44,6 +47,8 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
 
 			echo $print_css;
 
+			$list_class = '';
+
 			if ( $instance['display'] == 'list' ) {
 				$list = 'p';
 			} else {
@@ -51,7 +56,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
 				$list_class = ' list-inline-item mr-4 my-1';
 			} ?>
 
-        <div class="widget-box-contact-info-widget <?php echo $this->id; ?>">
+        <div class="widget-box-contact-info-widget <?php echo esc_attr( $this->id ); ?>">
 
 			<?php if ( $instance['display'] != 'list' ) { ?>
             <ul class="list-inline">
@@ -62,7 +67,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
             <span class="mr-1"><?php echo evolve_get_svg( 'address' ); ?></span>
             <strong class="mr-2"><?php esc_html_e( 'Address', 'widget-box-lite' ); ?></strong>
 			<?php
-			echo $instance['address']; ?>
+			echo wp_kses_post( $instance['address'] ); ?>
             </<?php echo $list; ?>>
 		<?php
 		endif;
@@ -72,7 +77,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
                 <span class="mr-1"><?php echo evolve_get_svg( 'phone' ); ?></span>
                 <strong class="mr-2"><?php esc_html_e( 'Phone', 'widget-box-lite' ); ?></strong>
 				<?php
-				echo $instance['phone']; ?>
+				echo wp_kses_post( $instance['phone'] ); ?>
                 </<?php echo $list; ?>>
 			<?php
 			endif;
@@ -82,7 +87,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
                 <span class="mr-1"><?php echo evolve_get_svg( 'fax' ); ?></span>
                 <strong class="mr-2"><?php esc_html_e( 'Fax', 'widget-box-lite' ); ?></strong>
 				<?php
-				echo $instance['fax']; ?>
+				echo wp_kses_post( $instance['fax'] ); ?>
                 </<?php echo $list; ?>>
 			<?php
 			endif;
@@ -93,9 +98,9 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
                 <strong class="mr-2"><?php esc_html_e( 'Email', 'widget-box-lite' ); ?></strong>
                 <a href="mailto:<?php echo antispambot( $instance['email'] ); ?>"><?php
 					if ( $instance['email_text'] ) {
-						echo $instance['email_text'];
+						echo wp_kses_post( $instance['email_text'] );
 					} else {
-						echo $instance['email'];
+						echo wp_kses_post( $instance['email'] );
 					}
 					?></a>
                 </<?php echo $list; ?>>
@@ -112,6 +117,9 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
 		}
 
 		function update( $new_instance, $old_instance ) {
+			// Unticked boxes and removed rows are not sent by the browser.
+			$new_instance = Widget_Box_Lite_Admin::with_keys( $new_instance, array( 'address', 'display', 'email', 'email_text', 'fax', 'icon_color', 'phone', 'title' ) );
+
 			$instance = $old_instance;
 
 			$instance['title']      = strip_tags( $new_instance['title'] );
@@ -145,7 +153,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
                 <small class="howto"><?php esc_html_e( 'Leave empty to disable the title', 'widget-box-lite' ); ?></small>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'title' ); ?>"
                        name="<?php echo $this->get_field_name( 'title' ); ?>"
-                       value="<?php echo $instance['title']; ?>"/>
+                       value="<?php echo esc_attr( $instance['title'] ); ?>"/>
             </p>
             <p>
                 <label for="<?php echo $this->get_field_id( 'display' ); ?>"><?php esc_html_e( 'Items Display', 'widget-box-lite' ); ?></label>
@@ -166,7 +174,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
                 <input class="widefat widget-box-color-picker" type="text"
                        id="<?php echo $this->get_field_id( 'icon_color' ); ?>"
                        name="<?php echo $this->get_field_name( 'icon_color' ); ?>"
-                       value="<?php echo $instance['icon_color']; ?>"/>
+                       value="<?php echo esc_attr( $instance['icon_color'] ); ?>"/>
             </p>
             <p>
                 <label for="<?php echo $this->get_field_id( 'address' ); ?>"><?php esc_html_e( 'Address', 'widget-box-lite' ); ?></label>
@@ -174,7 +182,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
                 <small class="howto"><?php esc_html_e( 'Insert an address, ex: 775 New York Ave, Brooklyn, Kings, New York 11203', 'widget-box-lite' ); ?></small>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'address' ); ?>"
                        name="<?php echo $this->get_field_name( 'address' ); ?>"
-                       value="<?php echo $instance['address']; ?>"/>
+                       value="<?php echo esc_attr( $instance['address'] ); ?>"/>
             </p>
             <p>
                 <label for="<?php echo $this->get_field_id( 'phone' ); ?>"><?php esc_html_e( 'Phone', 'widget-box-lite' ); ?></label>
@@ -182,14 +190,14 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
                 <small class="howto"><?php esc_html_e( 'Insert a phone number, ex: +0(0)987654321', 'widget-box-lite' ); ?></small>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'phone' ); ?>"
                        name="<?php echo $this->get_field_name( 'phone' ); ?>"
-                       value="<?php echo $instance['phone']; ?>"/>
+                       value="<?php echo esc_attr( $instance['phone'] ); ?>"/>
             </p>
             <p>
                 <label for="<?php echo $this->get_field_id( 'fax' ); ?>"><?php esc_html_e( 'Fax', 'widget-box-lite' ); ?></label>
                 <br/>
                 <small class="howto"><?php esc_html_e( 'Insert a fax number, ex: +0(0)987654321', 'widget-box-lite' ); ?></small>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'fax' ); ?>"
-                       name="<?php echo $this->get_field_name( 'fax' ); ?>" value="<?php echo $instance['fax']; ?>"/>
+                       name="<?php echo $this->get_field_name( 'fax' ); ?>" value="<?php echo esc_attr( $instance['fax'] ); ?>"/>
             </p>
             <legend class="widget-box">
                 <p>
@@ -198,7 +206,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
                     <small class="howto"><?php esc_html_e( 'Insert an email address, ex: info@example.com', 'widget-box-lite' ); ?></small>
                     <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'email' ); ?>"
                            name="<?php echo $this->get_field_name( 'email' ); ?>"
-                           value="<?php echo $instance['email']; ?>"/>
+                           value="<?php echo esc_attr( $instance['email'] ); ?>"/>
                 </p>
                 <p>
                     <label for="<?php echo $this->get_field_id( 'email_text' ); ?>"><?php esc_html_e( 'Email Link Text', 'widget-box-lite' ); ?></label>
@@ -206,7 +214,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Contact_Info_Widget' ) ) {
                     <small class="howto"><?php esc_html_e( 'Insert a text for email contact, ex: Contact Us', 'widget-box-lite' ); ?></small>
                     <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'email_text' ); ?>"
                            name="<?php echo $this->get_field_name( 'email_text' ); ?>"
-                           value="<?php echo $instance['email_text']; ?>"/>
+                           value="<?php echo esc_attr( $instance['email_text'] ); ?>"/>
                 </p>
             </legend>
 

@@ -61,6 +61,9 @@ if ( ! class_exists( 'Widget_Box_Lite_Recent_Posts_Widget' ) ) {
 		}
 
 		function widget( $args, $instance ) {
+			// Settings saved by an older version or brought in by a demo import may lack some keys.
+			$instance = Widget_Box_Lite_Admin::with_keys( $instance, array( 'category_ids', 'post_author', 'post_comments', 'thumb_layout', 'thumbnail_default_image', 'thumbnail_default_image_url', 'thumbnails', 'title' ) );
+
 			global $post;
 
 			extract( $args );
@@ -131,7 +134,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Recent_Posts_Widget' ) ) {
 
 				$default_img = '<img ';
 				foreach ( $default_attr as $name => $value ) {
-					$default_img .= ' ' . $name . '="' . $value . '"';
+					$default_img .= ' ' . $name . '="' . esc_attr( $value ) . '"';
 				}
 				$default_img .= ' />';
 
@@ -142,7 +145,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Recent_Posts_Widget' ) ) {
 				echo $before_widget; ?>
 
                 <div class="widget-box widget-box-recent-posts-widget"
-                     id="<?php echo $args['widget_id']; ?>">
+                     id="<?php echo esc_attr( $args['widget_id'] ); ?>">
 					<?php if ( $title ) {
 						echo $args['before_title'] . $title . $args['after_title'];
 					} ?>
@@ -261,6 +264,9 @@ if ( ! class_exists( 'Widget_Box_Lite_Recent_Posts_Widget' ) ) {
 		}
 
 		function update( $new_instance, $old_instance ) {
+			// Unticked boxes and removed rows are not sent by the browser.
+			$new_instance = Widget_Box_Lite_Admin::with_keys( $new_instance, array( 'category_ids', 'content_font_size', 'post_author', 'post_comments', 'thumb_layout', 'thumbnail_default_image', 'thumbnail_default_image_url', 'thumbnails', 'title', 'title_font_size', 'use_excerpt' ) );
+
 			$instance                                = $old_instance;
 			$instance['title']                       = ( isset( $new_instance['title'] ) ) ? strip_tags( $new_instance['title'] ) : $this->defaults['widget_title'];
 			$instance['post_author']                 = ( isset( $new_instance['post_author'] ) ) ? strip_tags( $new_instance['post_author'] ) : $this->defaults['post_author'];

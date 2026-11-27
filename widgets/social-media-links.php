@@ -22,6 +22,9 @@ if ( ! class_exists( 'Widget_Box_Lite_Social_Media_Links_Widget' ) ) {
 		}
 
 		function widget( $args, $instance ) {
+			// Settings saved by an older version or brought in by a demo import may lack some keys.
+			$instance = Widget_Box_Lite_Admin::with_keys( $instance, array( 'alignment', 'border_color', 'icon_border', 'icon_color', 'icon_radius', 'icon_size', 'link_target', 'relationship', 'title' ), array( 'block-', 'custom-icon-', 'link-', 'title-' ), 5 );
+
 			extract( $args );
 			$title = apply_filters( 'widget_title', $instance['title'] );
 
@@ -42,6 +45,8 @@ if ( ! class_exists( 'Widget_Box_Lite_Social_Media_Links_Widget' ) ) {
 				$instance['icon_size'] = 'normal';
 			}
 
+			$social_networks = array();
+
 			foreach ( $instance as $name => $value ) {
 				if ( strpos( $name, '_link' ) ) {
 					$social_networks[ $name ] = str_replace( '_link', '', $name );
@@ -51,15 +56,15 @@ if ( ! class_exists( 'Widget_Box_Lite_Social_Media_Links_Widget' ) ) {
 			$style_color = $style_boxed = $style_radius = $border_color = '';
 
 			if ( isset( $instance['icon_color'] ) && $instance['icon_color'] ) {
-				$style_color .= sprintf( 'color: %s;', $instance['icon_color'] );
+				$style_color .= sprintf( 'color: %s;', Widget_Box_Lite_Admin::css_value( $instance['icon_color'] ) );
 			}
 
 			if ( isset( $instance['icon_radius'] ) && ( $instance['icon_radius'] || $instance['icon_radius'] === '0' ) ) {
-				$style_radius .= sprintf( ' border-radius: %spx;', $instance['icon_radius'] );
+				$style_radius .= sprintf( ' border-radius: %spx;', Widget_Box_Lite_Admin::css_value( $instance['icon_radius'] ) );
 			}
 
 			if ( isset( $instance['icon_border'] ) && $instance['icon_border'] == 'yes' && isset( $instance['border_color'] ) && $instance['border_color'] ) {
-				$border_color .= sprintf( ' border-width: 1px; border-style: solid; border-color: %s;', $instance['border_color'] );
+				$border_color .= sprintf( ' border-width: 1px; border-style: solid; border-color: %s;', Widget_Box_Lite_Admin::css_value( $instance['border_color'] ) );
 			}
 
 			if ( isset( $instance['icon_size'] ) && $instance['icon_size'] ) {
@@ -83,11 +88,11 @@ if ( ! class_exists( 'Widget_Box_Lite_Social_Media_Links_Widget' ) ) {
 
 			echo $print_icons_css;
 			?>
-            <div class="widget-box-social-media-links-widget <?php echo $this->id; ?>">
+            <div class="widget-box-social-media-links-widget <?php echo esc_attr( $this->id ); ?>">
                 <ul class="social-media-links-widget text-center<?php if ( $instance['alignment'] != 'right' ) {
 					echo ' w-100 d-inline-block';
 				}
-				echo ' float-md-' . $instance['alignment']; ?>">
+				echo ' float-md-' . esc_attr( $instance['alignment'] ); ?>">
 					<?php
 					foreach ( $social_networks as $name => $value ):
 						if ( $instance[ $name ] ):
@@ -99,21 +104,23 @@ if ( ! class_exists( 'Widget_Box_Lite_Social_Media_Links_Widget' ) ) {
 								$value = 'google-plus';
 							}
 
+							$label = ( $value == 'twitter' ) ? 'X' : ucwords( str_replace( "-", " ", $value ) ); // Twitter is called X now
+
 							if ( $value == 'email' ) {
 								$title = 'title="' . esc_html__( 'Newsletter', 'widget-box-lite' ) . '"';
 							} else {
-								$title = 'title="' . ucwords( str_replace( "-", " ", $value ) ) . '"';
+								$title = 'title="' . esc_attr( $label ) . '"';
 							}
 							?>
                             <li<?php if ( $instance['alignment'] == 'center' ) {
 								echo ' class="float-md-none"';
 							} ?>>
-                                <a<?php echo( ( $rel == 'nofollow' ) ? ' rel="' . $rel . '"' : '' ); ?>
-                                        target="<?php echo $instance['link_target']; ?>"
-                                        href="<?php echo $instance[ $name ]; ?>" data-toggle="tooltip"
+                                <a<?php echo( ( $rel == 'nofollow' ) ? ' rel="nofollow"' : '' ); ?>
+                                        target="<?php echo esc_attr( $instance['link_target'] ); ?>"
+                                        href="<?php echo esc_url( $instance[ $name ] ); ?>" data-toggle="tooltip"
                                         data-placement="bottom"
 									<?php echo $title; ?>
-                                        data-original-title="<?php echo ucwords( str_replace( "-", " ", $value ) ); ?>"><?php echo evolve_get_svg( $value ); ?></a>
+                                        data-original-title="<?php echo esc_attr( $label ); ?>"><?php echo ( $value == 'twitter' ) ? Widget_Box_Lite_Admin::x_icon() : evolve_get_svg( $value ); ?></a>
                             </li>
 						<?php
 						endif;
@@ -122,7 +129,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Social_Media_Links_Widget' ) ) {
 					for ( $i = 0; $i < $max_entries; $i ++ ) {
 						$block      = $instance[ 'block-' . $i ];
 						$icon       = esc_html( $instance[ 'custom-icon-' . $i ] );
-						$link_url   = esc_url( $instance[ 'link-' . $i ] );
+						$link_url   = esc_url( (string) $instance[ 'link-' . $i ] );
 						$link_title = esc_html( $instance[ 'title-' . $i ] );
 						if ( isset( $block ) && $block != "" && $icon && $link_url ) {
 
@@ -144,6 +151,9 @@ if ( ! class_exists( 'Widget_Box_Lite_Social_Media_Links_Widget' ) ) {
 		}
 
 		function update( $new_instance, $old_instance ) {
+			// Unticked boxes and removed rows are not sent by the browser.
+			$new_instance = Widget_Box_Lite_Admin::with_keys( $new_instance, array( 'alignment', 'border_color', 'email_link', 'fb_link', 'icon_border', 'icon_color', 'icon_radius', 'icon_size', 'link_target', 'pinterest_link', 'relationship', 'rss_link', 'show_custom', 'title', 'twitter_link', 'youtube_link' ), array( 'block-', 'custom-icon-', 'link-', 'title-' ), 5 );
+
 			$instance = $old_instance;
 
 			$instance['title']          = $new_instance['title'];
@@ -232,7 +242,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Social_Media_Links_Widget' ) ) {
                 <small class="howto"><?php esc_html_e( 'Leave empty to disable the title', 'widget-box-lite' ); ?></small>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'title' ); ?>"
                        name="<?php echo $this->get_field_name( 'title' ); ?>"
-                       value="<?php echo $instance['title']; ?>"/>
+                       value="<?php echo esc_attr( $instance['title'] ); ?>"/>
             </p>
             <legend class="widget-box">
                 <p>
@@ -285,7 +295,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Social_Media_Links_Widget' ) ) {
                     <input class="widefat widget-box-color-picker" type="text"
                            id="<?php echo $this->get_field_id( 'icon_color' ); ?>"
                            name="<?php echo $this->get_field_name( 'icon_color' ); ?>"
-                           value="<?php echo $instance['icon_color']; ?>"/>
+                           value="<?php echo esc_attr( $instance['icon_color'] ); ?>"/>
                 </p>
                 <p>
                     <label for="<?php echo $this->get_field_id( 'icon_size' ); ?>"><?php esc_html_e( 'Icons Size', 'widget-box-lite' ); ?></label>
@@ -328,7 +338,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Social_Media_Links_Widget' ) ) {
                     <input class="widefat widget-box-color-picker" type="text"
                            id="<?php echo $this->get_field_id( 'border_color' ); ?>"
                            name="<?php echo $this->get_field_name( 'border_color' ); ?>"
-                           value="<?php echo $instance['border_color']; ?>"/>
+                           value="<?php echo esc_attr( $instance['border_color'] ); ?>"/>
                 </p>
                 <p>
                     <label for="<?php echo $this->get_field_id( 'icon_radius' ); ?>"><?php esc_html_e( 'Icons Border Radius (px)', 'widget-box-lite' ); ?></label>
@@ -344,37 +354,37 @@ if ( ! class_exists( 'Widget_Box_Lite_Social_Media_Links_Widget' ) ) {
                 <label for="<?php echo $this->get_field_id( 'rss_link' ); ?>"><?php esc_html_e( 'RSS Link', 'widget-box-lite' ); ?></label>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'rss_link' ); ?>"
                        name="<?php echo $this->get_field_name( 'rss_link' ); ?>"
-                       value="<?php echo $instance['rss_link']; ?>"/>
+                       value="<?php echo esc_attr( $instance['rss_link'] ); ?>"/>
             </p>
             <p>
                 <label for="<?php echo $this->get_field_id( 'email_link' ); ?>"><?php esc_html_e( 'Newsletter Link', 'widget-box-lite' ); ?></label>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'email_link' ); ?>"
                        name="<?php echo $this->get_field_name( 'email_link' ); ?>"
-                       value="<?php echo $instance['email_link']; ?>"/>
+                       value="<?php echo esc_attr( $instance['email_link'] ); ?>"/>
             </p>
             <p>
                 <label for="<?php echo $this->get_field_id( 'fb_link' ); ?>"><?php esc_html_e( 'Facebook Link', 'widget-box-lite' ); ?></label>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'fb_link' ); ?>"
                        name="<?php echo $this->get_field_name( 'fb_link' ); ?>"
-                       value="<?php echo $instance['fb_link']; ?>"/>
+                       value="<?php echo esc_attr( $instance['fb_link'] ); ?>"/>
             </p>
             <p>
-                <label for="<?php echo $this->get_field_id( 'twitter_link' ); ?>"><?php esc_html_e( 'Twitter Link', 'widget-box-lite' ); ?></label>
+                <label for="<?php echo $this->get_field_id( 'twitter_link' ); ?>"><?php esc_html_e( 'X Link', 'widget-box-lite' ); ?></label>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'twitter_link' ); ?>"
                        name="<?php echo $this->get_field_name( 'twitter_link' ); ?>"
-                       value="<?php echo $instance['twitter_link']; ?>"/>
+                       value="<?php echo esc_attr( $instance['twitter_link'] ); ?>"/>
             </p>
             <p>
                 <label for="<?php echo $this->get_field_id( 'youtube_link' ); ?>"><?php esc_html_e( 'YouTube Link', 'widget-box-lite' ); ?></label>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'youtube_link' ); ?>"
                        name="<?php echo $this->get_field_name( 'youtube_link' ); ?>"
-                       value="<?php echo $instance['youtube_link']; ?>"/>
+                       value="<?php echo esc_attr( $instance['youtube_link'] ); ?>"/>
             </p>
             <p>
                 <label for="<?php echo $this->get_field_id( 'pinterest_link' ); ?>"><?php esc_html_e( 'Pinterest Link', 'widget-box-lite' ); ?></label>
                 <input class="widefat" type="text" id="<?php echo $this->get_field_id( 'pinterest_link' ); ?>"
                        name="<?php echo $this->get_field_name( 'pinterest_link' ); ?>"
-                       value="<?php echo $instance['pinterest_link']; ?>"/>
+                       value="<?php echo esc_attr( $instance['pinterest_link'] ); ?>"/>
             </p>
 
 			<?php echo Widget_Box_Lite_Admin::upgrade();

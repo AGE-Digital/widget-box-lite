@@ -9,7 +9,9 @@
  * Plugin Name:       Widget Box Lite
  * Plugin URI:        https://theme4press.com/widget-box/
  * Description:       A toolbox of great widgets for your daily blogging. Display recent posts, social links and much more. Designed for Theme4Press themes
- * Version:           1.0.0
+ * Version:           1.1.0
+ * Requires at least: 4.7
+ * Requires PHP:      7.0
  * Author:            Theme4Press
  * Author URI:        https://theme4press.com
  * License:           GPL-2.0+
@@ -26,7 +28,7 @@ if ( ! defined( 'WPINC' ) ) {
 /**
  * @since    1.0.0
  */
-define( 'WIDGET_BOX_LITE_VERSION', '1.0.0' );
+define( 'WIDGET_BOX_LITE_VERSION', '1.1.0' );
 
 /**
  * The class that is used to define internationalization,

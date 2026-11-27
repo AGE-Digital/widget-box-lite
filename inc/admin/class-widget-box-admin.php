@@ -32,12 +32,28 @@ if ( ! class_exists( 'Widget_Box_Lite_Admin' ) ) {
 			add_action( 'load-plugins.php', array( $this, 'admin_notice' ) );
 			add_action( 'wp_loaded', array( $this, 'hide_notice' ) );
 
-			if ( isset( $_GET['hide-notice'] ) && $_GET['hide-notice'] == 'widget_box_lite_no_theme4press_theme_notice' ) {
-				update_option( 'widget_box_lite_no_theme4press_theme_notice', 0 );
-			}
+			add_action( 'admin_init', array( $this, 'hide_no_theme4press_theme_notice' ) );
 			if ( get_option( 'widget_box_lite_no_theme4press_theme_notice', 1 ) ) {
 				add_action( 'admin_notices', array( $this, 'no_theme4press_theme_notice' ) );
 			}
+		}
+
+		/**
+		 * Dismiss the "designed only for Theme4Press themes" notice.
+		 *
+		 * @since    1.1.0
+		 */
+		public function hide_no_theme4press_theme_notice() {
+			if ( ! isset( $_GET['hide-notice'] ) || $_GET['hide-notice'] !== 'widget_box_lite_no_theme4press_theme_notice' ) {
+				return;
+			}
+
+			if ( ! current_user_can( 'manage_options' ) || ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'widget_box_lite_hide_theme_notice' ) ) {
+				return;
+			}
+
+			update_option( 'widget_box_lite_no_theme4press_theme_notice', 0 );
+			remove_action( 'admin_notices', array( $this, 'no_theme4press_theme_notice' ) );
 		}
 
 		/**
@@ -57,7 +73,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Admin' ) ) {
 		 */
 		public static function hide_notice() {
 			if ( isset( $_GET['widget-box-hide-notice'] ) && $_GET['widget-box-hide-notice'] == 'activation_notice' ) {
-				if ( ! wp_verify_nonce( $_GET['_widget_box_lite_notice'], 'widget_box_lite_hide_notice' ) ) {
+				if ( ! isset( $_GET['_widget_box_lite_notice'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_widget_box_lite_notice'] ) ), 'widget_box_lite_hide_notice' ) ) {
 					wp_die( __( 'Action failed. Please refresh the page and retry.', 'widget-box-lite' ) );
 				}
 
@@ -65,8 +81,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Admin' ) ) {
 					wp_die( __( 'Cheatin&#8217; huh?', 'widget-box-lite' ) );
 				}
 
-				$hide_notice = sanitize_text_field( $_GET['widget-box-hide-notice'] );
-				update_option( 'widget_box_lite_' . $hide_notice, 1 );
+				update_option( 'widget_box_lite_activation_notice', 1 );
 			}
 		}
 
@@ -74,12 +89,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Admin' ) ) {
 		 * @since    1.0.0
 		 */
 		public static function is_theme4press_theme() {
-			$widget_box_lite_my_theme = wp_get_theme();
-			if ( $widget_box_lite_my_theme->get( 'Name' ) == 'evolve' || $widget_box_lite_my_theme->get( 'Name' ) == 'evolve Child' || $widget_box_lite_my_theme->get( 'Name' ) == 'evolve Plus' || $widget_box_lite_my_theme->get( 'Name' ) == 'evolve Plus Child' ) {
-				return true;
-			}
-
-			return false;
+			return self::is_free_theme() || self::is_premium_theme();
 		}
 
 		/**
@@ -115,7 +125,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Admin' ) ) {
 
             <div class="notice widget-box-notice is-dismissible">
                 <p><?php echo Widget_Box_Lite_Admin::is_theme4press_theme_message(); ?><a
-                            href="<?php echo esc_url( add_query_arg( 'hide-notice', 'widget_box_lite_no_theme4press_theme_notice' ) ); ?>"><?php esc_html_e( 'Dismiss', 'widget-box-lite' ); ?></a>
+                            href="<?php echo esc_url( wp_nonce_url( add_query_arg( 'hide-notice', 'widget_box_lite_no_theme4press_theme_notice' ), 'widget_box_lite_hide_theme_notice' ) ); ?>"><?php esc_html_e( 'Dismiss', 'widget-box-lite' ); ?></a>
                 </p>
             </div>
 			<?php
@@ -142,7 +152,7 @@ if ( ! class_exists( 'Widget_Box_Lite_Admin' ) ) {
 				return true;
 			}
 
-			return false;
+			return self::parent_theme_is( 'evolve', 'evolve' );
 		}
 
 		/**
@@ -154,7 +164,25 @@ if ( ! class_exists( 'Widget_Box_Lite_Admin' ) ) {
 				return true;
 			}
 
-			return false;
+			return self::parent_theme_is( 'evolve Plus', 'evolve-plus' );
+		}
+
+		/**
+		 * Whether the active theme is the named Theme4Press theme or any child theme of it,
+		 * whatever the child theme is called.
+		 *
+		 * @since    1.1.0
+		 */
+		private static function parent_theme_is( $name, $folder ) {
+			$template = get_template();
+
+			if ( $template === $folder ) {
+				return true;
+			}
+
+			$parent = wp_get_theme( $template );
+
+			return $parent->exists() && $parent->get( 'Name' ) === $name;
 		}
 
 		/**
@@ -164,6 +192,56 @@ if ( ! class_exists( 'Widget_Box_Lite_Admin' ) ) {
 			$message = "<div class='alert' role='alert'>" . sprintf( esc_html__( 'Need more options? Check out the premium version of %s', 'widget-box-lite' ), '<a target="_blank" href="' . esc_url( 'https://theme4press.com/widget-box/' ) . '">Widget Box</a>' ) . "</div>";
 
 			return $message;
+		}
+
+		/**
+		 * The X logo (the network formerly called Twitter), with the same classes as the theme's own icons.
+		 *
+		 * @since    1.1.0
+		 */
+		public static function x_icon( $class = 'icon icon-twitter', $style = '' ) {
+			return '<svg class="' . esc_attr( $class ) . '"' . ( $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . ' aria-hidden="true" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z"/></svg>';
+		}
+
+		/**
+		 * Give a widget's settings every key the widget reads. A missing key is added as null, which is exactly
+		 * what reading it gave before, so nothing changes in what the widget shows; PHP 8 just no longer reports
+		 * a warning for each one.
+		 *
+		 * @since    1.1.0
+		 *
+		 * @param array $instance The settings.
+		 * @param array $keys     Plain keys.
+		 * @param array $row_keys Key prefixes of numbered rows ('link-' for link-0, link-1, ...).
+		 * @param int   $rows     How many rows there are.
+		 */
+		public static function with_keys( $instance, $keys, $row_keys = array(), $rows = 0 ) {
+			$instance = is_array( $instance ) ? $instance : array();
+
+			for ( $i = 0; $i < $rows; $i ++ ) {
+				foreach ( $row_keys as $key ) {
+					$keys[] = $key . $i;
+				}
+			}
+
+			foreach ( $keys as $key ) {
+				if ( ! array_key_exists( $key, $instance ) ) {
+					$instance[ $key ] = null;
+				}
+			}
+
+			return $instance;
+		}
+
+		/**
+		 * Make a widget setting safe to print inside a style rule (a colour, a size, a number).
+		 * Colours such as #a1b2c3 or rgba(0, 0, 0, .5) and sizes such as 1.2rem or 50% pass through unchanged;
+		 * anything that could close the rule or the style tag is removed.
+		 *
+		 * @since    1.1.0
+		 */
+		public static function css_value( $value ) {
+			return is_scalar( $value ) ? preg_replace( '/[^a-zA-Z0-9#%.,() _+!-]/', '', (string) $value ) : '';
 		}
 
 		/**

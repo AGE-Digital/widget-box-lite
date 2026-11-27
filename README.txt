@@ -2,9 +2,9 @@
 Contributors: evgenyviner
 Tags: theme4press, widgets, recent posts, posts slider, social media links, banner ads, contact info
 Requires at least: 4.7
-Tested up to: 6.3
+Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: trunk
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ The [Widget Box Lite](https://theme4press.com/widget-box/) plugin comes with a g
 
 [**Recent Posts**](https://demo.theme4press.com/widget-box/recent-posts-widget/) - with this widget you can display posts from any category, set their titles and excerpts, and other options
 
-[**Social Media Links**](https://demo.theme4press.com/widget-box/social-media-links-widget/) - if you need to add your social media links, use this widget to show Facebook, Twitter links, and more
+[**Social Media Links**](https://demo.theme4press.com/widget-box/social-media-links-widget/) - if you need to add your social media links, use this widget to show Facebook, X links, and more
 
 [**Banner Ads**](https://demo.theme4press.com/widget-box/banner-ads-widget/) - upload an image banner and display it instantly with few options in the widget area
 
@@ -52,7 +52,7 @@ The [Widget Box Lite](https://theme4press.com/widget-box/) plugin comes with a g
 
 [**Portfolio Catalog**](https://demo.theme4press.com/widget-box/portfolio-catalog-widget/) - your portfolio work can be shown in the widget area with a clean minimal layout. You can add up to 30 items per widget, up to 5 columns layout, image spacing, custom image sizes, enable tooltip, shadow and hover animation effects, border and rounded styles
 
-[**Twitter Tweets**](https://demo.theme4press.com/widget-box/twitter-tweets-widget/) - recent tweets can be automatically shown on any predefined widget area on your page. This widget lets you add your Twitter username, API Keys, up to 30 tweets per widget, display your image, enable border or light background style
+[**X Posts**](https://demo.theme4press.com/widget-box/twitter-tweets-widget/) - recent X posts can be automatically shown on any predefined widget area on your page. This widget lets you add your X username, API Keys, up to 30 posts per widget, display your image, enable border or light background style
 
 == Installation ==
 
@@ -80,6 +80,13 @@ At this moment the plugin includes Posts Slider, Recent Posts, Social Media Link
 5. Social Media Links Screenshot
 
 == Changelog ==
+
+= 1.1.0 =
+* Changed: Twitter is now called X in Social Media Links: the X logo, "X" in the tooltip and in the settings. Saved settings, widget ids and CSS classes are unchanged
+* Fixed: all widgets disappeared when the site used a child theme with a name other than "evolve Child" / "evolve Plus Child"
+* Fixed: PHP 8 warnings for settings that were never saved (Contact Info, Social Media Links, Banner Ads, Recent Posts, Posts Slider)
+* Security: widget settings are escaped when printed; the "Dismiss" links of the admin notices are protected
+* Tested with WordPress 7.1 and PHP 7.4 - 8.4
 
 = 1.0.0 =
 * Initial Release
