@@ -1,0 +1,48 @@
+# Runs on every push. "Syntax" must pass. "Standards" is a report only: it never blocks.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: PHP ${{ matrix.php }} syntax
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Check every PHP file
+        run: |
+          git ls-files -z '*.php' | xargs -0 -n 50 php -d display_errors=1 -l > lint.txt 2>&1 || true
+          if grep -E "Parse error|Fatal error|Errors parsing" lint.txt; then exit 1; fi
+          echo "$(git ls-files '*.php' | wc -l) files checked"
+
+  standards:
+    name: Security and coding standards (report only)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+      - name: Install the WordPress coding standards
+        run: |
+          composer global config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require --no-interaction --no-progress wp-coding-standards/wpcs:^3.1
+          echo "$(composer global config bin-dir --absolute --quiet)" >> "$GITHUB_PATH"
+      - name: Report
+        run: phpcs --standard=.github/phpcs.xml --report=summary --report-width=120 -s . || true

@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<ruleset name="Theme4Press security checks">
+	<description>What the "Standards" check on GitHub reports: escaping, nonces, input handling and database queries. Report only.</description>
+	<arg name="extensions" value="php"/>
+	<exclude-pattern>*/inc/admin/customizer/kirki-framework/*</exclude-pattern>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/tests/*</exclude-pattern>
+	<rule ref="WordPress.Security"/>
+	<rule ref="WordPress.DB.PreparedSQL"/>
+	<rule ref="WordPress.DB.PreparedSQLPlaceholders"/>
+	<rule ref="WordPress.WP.I18n"/>
+	<rule ref="Generic.PHP.Syntax"/>
+</ruleset>
